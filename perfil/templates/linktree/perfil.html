@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ nome }} - Links</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Variáveis CSS que podem ser facilmente alteradas via Django */
+            --primary-color: {{ cor_primaria|default:"#6366f1" }};
+            --secondary-color: {{ cor_secundaria|default:"#8b5cf6" }};
+            --background-color: {{ cor_fundo|default:"#0f172a" }};
+            --text-color: {{ cor_texto|default:"#f1f5f9" }};
+            --card-background: {{ cor_card|default:"rgba(255, 255, 255, 0.1)" }};
+            --hover-transform: translateY(-2px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--background-color) 0%, var(--primary-color) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efeito de partículas de fundo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            border: 4px solid var(--primary-color);
+            object-fit: cover;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .profile-bio {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-background);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: var(--hover-transform) scale(1.1);
+            background: var(--primary-color);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .links-container {
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .link-item {
+            background: var(--card-background);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            text-decoration: none;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .link-item:hover::before {
+            left: 100%;
+        }
+
+        .link-item:hover {
+            transform: var(--hover-transform);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .link-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .link-content {
+            flex: 1;
+        }
+
+        .link-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .link-description {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .link-arrow {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .link-item:hover .link-arrow {
+            transform: translateX(5px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem 0.5rem;
+            }
+            
+            .profile-name {
+                font-size: 1.5rem;
+            }
+            
+            .link-item {
+                padding: 1rem;
+            }
+        }
+
+        /* Tema claro alternativo - pode ser ativado via Django */
+        .light-theme {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --background-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-background: rgba(255, 255, 255, 0.8);
+        }
+
+        .light-theme body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+    </style>
+</head>
+<body class="{{ tema_classe|default:'' }}">
+    <div class="container">
+        <!-- Perfil -->
+        <div class="profile">
+            <img src="{{ foto_perfil|default:'https://via.placeholder.com/120x120/6366f1/ffffff?text=USER' }}" 
+                 alt="{{ nome }}" class="profile-image">
+            <h1 class="profile-name">{{ nome|default:'Seu Nome' }}</h1>
+            <p class="profile-bio">{{ bio|default:'Sua bio aqui - conte um pouco sobre você!' }}</p>
+        </div>
+
+        <!-- Redes Sociais -->
+        <div class="social-links">
+            {% if instagram %}
+            <a href="{{ instagram }}" class="social-link" target="_blank" title="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            {% endif %}
+            
+            {% if twitter %}
+            <a href="{{ twitter }}" class="social-link" target="_blank" title="Twitter">
+                <i class="fab fa-twitter"></i>
+            </a>
+            {% endif %}
+            
+            {% if linkedin %}
+            <a href="{{ linkedin }}" class="social-link" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin"></i>
+            </a>
+            {% endif %}
+            
+            {% if youtube %}
+            <a href="{{ youtube }}" class="social-link" target="_blank" title="YouTube">
+                <i class="fab fa-youtube"></i>
+            </a>
+            {% endif %}
+            
+            {% if tiktok %}
+            <a href="{{ tiktok }}" class="social-link" target="_blank" title="TikTok">
+                <i class="fab fa-tiktok"></i>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Links Principais -->
+        <div class="links-container">
+            {% for link in links %}
+            <a href="{{ link.url }}" class="link-item" target="_blank">
+                <div class="link-icon">
+                    <i class="{{ link.icone|default:'fas fa-link' }}"></i>
+                </div>
+                <div class="link-content">
+                    <div class="link-title">{{ link.titulo }}</div>
+                    {% if link.descricao %}
+                    <div class="link-description">{{ link.descricao }}</div>
+                    {% endif %}
+                </div>
+                <div class="link-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+            {% empty %}
+            <!-- Links de exemplo -->
+            <a href="#" class="link-item">
+                <div class="link-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="link-content">
+                    <div class="link-title">Meu Website</div>
+                    <div class="link-description">Visite meu site oficial</div>
+                </div>
+                <div class="link-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <a href="#" class="link-item">
+                <div class="link-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="link-content">
+                    <div class="link-title">Loja Online</div>
+                    <div class="link-description">Confira nossos produtos</div>
+                </div>
+                <div class="link-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <a href="#" class="link-item">
+                <div class="link-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="link-content">
+                    <div class="link-title">Contato</div>
+                    <div class="link-description">Entre em contato comigo</div>
+                </div>
+                <div class="link-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Criado com ❤️ | <a href="#" target="_blank">André Marques</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Efeitos JavaScript opcionais
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adiciona animação suave aos links
+            const links = document.querySelectorAll('.link-item');
+            links.forEach((link, index) => {
+                link.style.animationDelay = `${0.1 * index}s`;
+            });
+
+            // Click tracking (útil para analytics)
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const title = this.querySelector('.link-title').textContent;
+                    console.log(`Link clicado: ${title}`);
+                    // Aqui você pode adicionar código para enviar dados para analytics
+                });
+            });
+
+            // Efeito de paralaxe suave no scroll
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const rate = scrolled * -0.5;
+                document.body.style.backgroundPosition = `center ${rate}px`;
+            });
+        });
+    </script>
+
+</body>
+</html>
